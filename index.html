@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Set-up for CS — Qargo Academy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --green: #00E85B;
+  --green-secondary: #24D269;
+  --navy: #1C2C31;
+  --navy-90: #304045;
+  --navy-70: #606B6F;
+  --navy-10: #D4E1E5;
+  --mint: #EBFFF5;
+  --offwhite: #FEFEFE;
+  --light-grey: #EBF2EF;
+  --light-green: #F4FBF7;
+  --dark-grey: #BBC0C1;
+  --white: #ffffff;
+  --amber: #FCB220;
+  --red: #FF5E7A;
+  --blue: #4A9EFF;
+  --iso-green-1: #64F87D;
+  --iso-green-2: #36BB6B;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Qargo logo */
+#qargo-logo {
+  position: fixed;
+  top: 24px;
+  left: 32px;
+  z-index: 998;
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+#qargo-logo:hover { opacity: 1; }
+#qargo-logo svg {
+  width: 120px;
+  height: auto;
+}
+
+/* Progress bar */
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 4px;
+  background: linear-gradient(90deg, var(--green), var(--iso-green-1));
+  z-index: 1000; transition: width 0.6s ease;
+  box-shadow: 0 0 12px rgba(0,232,91,0.4);
+}
+
+/* Controls */
+#controls {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 16px; z-index: 999;
+  background: rgba(28,44,49,0.9); backdrop-filter: blur(12px);
+  padding: 10px 24px; border-radius: 40px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+#controls button {
+  background: none; border: none; color: var(--navy-70); cursor: pointer;
+  font-size: 18px; padding: 6px 10px; border-radius: 8px;
+  transition: all 0.2s;
+}
+#controls button:hover { color: var(--white); background: rgba(255,255,255,0.08); }
+#controls button.active { color: var(--green); }
+#slide-counter {
+  color: var(--dark-grey); font-size: 13px; font-weight: 500;
+  min-width: 60px; text-align: center;
+}
+
+/* Slide container */
+#slideshow { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+.slide {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transform: scale(0.97);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none; padding: 60px;
+}
+.slide.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+.slide-inner { max-width: 960px; width: 100%; text-align: center; }
+
+/* Reveal */
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.slide.active .reveal { opacity: 1; transform: translateY(0); }
+.slide.active .reveal.d1 { transition-delay: 0.3s; }
+.slide.active .reveal.d2 { transition-delay: 0.6s; }
+.slide.active .reveal.d3 { transition-delay: 0.9s; }
+.slide.active .reveal.d4 { transition-delay: 1.2s; }
+.slide.active .reveal.d5 { transition-delay: 1.5s; }
+.slide.active .reveal.d6 { transition-delay: 1.8s; }
+
+/* Background decoration */
+.bg-glow {
+  position: fixed; border-radius: 50%; filter: blur(120px);
+  pointer-events: none; z-index: -1;
+}
+.bg-glow.g1 { width: 600px; height: 600px; background: rgba(0,232,91,0.05); top: -200px; right: -200px; }
+.bg-glow.g2 { width: 500px; height: 500px; background: rgba(0,232,91,0.03); bottom: -150px; left: -150px; }
+.bg-chevron {
+  position: fixed; bottom: -80px; right: -80px;
+  width: 400px; height: 400px;
+  opacity: 0.03; z-index: -1; pointer-events: none;
+}
+
+/* Typography */
+.hero-title { font-size: 64px; font-weight: 700; line-height: 1.1; margin-bottom: 20px; }
+.hero-title .accent { color: var(--green); }
+.section-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: var(--green); margin-bottom: 16px; }
+.section-title { font-size: 48px; font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+.section-subtitle { font-size: 22px; font-weight: 400; color: var(--dark-grey); max-width: 700px; margin: 0 auto; line-height: 1.6; }
+.body-text { font-size: 20px; color: var(--dark-grey); max-width: 720px; margin: 0 auto; line-height: 1.7; }
+.big-number { font-size: 80px; font-weight: 800; color: var(--green); line-height: 1; }
+.big-label { font-size: 18px; color: var(--navy-70); margin-top: 8px; font-weight: 500; }
+
+.highlight, .highlight-green { color: var(--green); font-weight: 600; }
+.highlight-amber { color: var(--amber); font-weight: 600; }
+.highlight-red { color: var(--red); font-weight: 600; }
+.highlight-blue { color: var(--blue); font-weight: 600; }
+
+/* Step cards */
+.steps-grid { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+.step-card {
+  background: rgba(0,232,91,0.04); border: 1px solid rgba(0,232,91,0.12);
+  border-radius: 14px; padding: 24px 18px; flex: 1; min-width: 160px; max-width: 200px; text-align: center;
+}
+.step-num { font-size: 28px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+.step-label { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.step-desc { font-size: 12px; color: var(--navy-70); line-height: 1.4; }
+
+/* Capability cards */
+.cap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+.cap-card {
+  background: rgba(0,232,91,0.05); border: 1px solid rgba(0,232,91,0.12);
+  border-radius: 14px; padding: 22px 14px; text-align: center;
+}
+.cap-name { font-size: 15px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.cap-desc { font-size: 12px; color: var(--navy-70); line-height: 1.4; }
+
+/* Network grid */
+.network-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+.network-card {
+  background: rgba(0,232,91,0.04); border: 1px solid rgba(0,232,91,0.10);
+  border-radius: 14px; padding: 22px 18px; text-align: left;
+}
+.network-name { font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.network-detail { font-size: 13px; color: var(--navy-70); line-height: 1.5; }
+
+/* Two-column */
+.two-col {
+  display: flex; gap: 32px; justify-content: center;
+  margin-top: 32px; flex-wrap: wrap;
+  max-width: 900px; margin-left: auto; margin-right: auto;
+}
+.col-card {
+  flex: 1; min-width: 280px; max-width: 420px;
+  background: rgba(0,232,91,0.04);
+  border: 1px solid rgba(0,232,91,0.15);
+  border-radius: 16px; padding: 32px 28px;
+}
+.col-card-title { font-size: 18px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.col-card-body { font-size: 14px; color: var(--navy-10); line-height: 1.5; }
+
+/* Badge and callout */
+.qargo-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--green), var(--iso-green-2));
+  padding: 10px 28px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--navy);
+}
+.callout-green {
+  background: rgba(0,232,91,0.08); border: 1px solid rgba(0,232,91,0.2);
+  border-radius: 12px; padding: 20px 24px; margin-top: 24px; text-align: left;
+  font-size: 17px; color: var(--mint); line-height: 1.5;
+  max-width: 720px; margin-left: auto; margin-right: auto;
+}
+
+/* Stats row */
+.stats-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+.stat-card {
+  background: rgba(0,232,91,0.04); border: 1px solid rgba(0,232,91,0.12);
+  border-radius: 16px; padding: 32px 28px; min-width: 180px; flex: 1; max-width: 280px;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow g1"></div>
+<div class="bg-glow g2"></div>
+<div class="bg-chevron">
+  <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M40 180L100 100L40 20" stroke="#00E85B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M100 180L160 100L100 20" stroke="#00E85B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<div id="qargo-logo">
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 497.56 175.56">
+  <defs>
+    <style>
+      .cls-1 { fill: #00e85b; }
+      .cls-2 { fill: #fefefe; }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <path class="cls-2" d="M277.25,120.7l-4.8-14.04h-25.12l-4.99,14.04h-12.28l24.47-65.84h11.27l24.28,65.84h-12.83ZM259.98,69.73h-.18l-9.05,26.41h18.19l-8.96-26.41h0Z"/>
+    <path class="cls-2" d="M332.76,120.7l-15.42-24.65h-10.62v24.65h-12.28V54.86h26.04c3.02,0,5.76.34,8.22,1.02s4.77,1.88,6.93,3.6c2.28,1.79,4.05,4.08,5.31,6.88,1.26,2.8,1.89,5.86,1.89,9.19,0,1.97-.26,3.92-.79,5.86-.52,1.94-1.32,3.76-2.4,5.45-1.08,1.69-2.43,3.22-4.06,4.57-1.63,1.36-3.56,2.43-5.77,3.23l16.34,26.04h-13.39ZM330.82,75.45c0-1.91-.31-3.52-.92-4.85-.62-1.32-1.46-2.38-2.54-3.19-1.08-.8-2.34-1.37-3.79-1.71s-3.03-.51-4.76-.51h-12.1v20.5h12.28c3.57,0,6.43-.85,8.59-2.54,2.15-1.69,3.23-4.26,3.23-7.71h.01Z"/>
+    <path class="cls-2" d="M397.92,109.71c-1.39,2.71-3.23,4.96-5.54,6.74-2.31,1.79-4.94,3.13-7.89,4.02s-6,1.34-9.14,1.34c-3.57,0-6.97-.49-10.2-1.48-3.23-.98-6.08-2.45-8.54-4.39-2.46-1.94-4.42-4.31-5.86-7.11-1.45-2.8-2.17-6.05-2.17-9.74v-21.05c0-3.88.69-7.32,2.08-10.34,1.39-3.02,3.28-5.56,5.68-7.62,2.4-2.06,5.19-3.63,8.36-4.71,3.17-1.08,6.57-1.62,10.2-1.62,3.14,0,6.22.4,9.23,1.19s5.69,2.03,8.03,3.71,4.23,3.82,5.68,6.43c1.45,2.61,2.17,5.76,2.17,9.45v2.03h-11.63v-.92c0-2.15-.42-3.94-1.25-5.36s-1.91-2.55-3.23-3.42c-1.32-.86-2.79-1.46-4.39-1.8-1.6-.34-3.14-.51-4.62-.51-1.6,0-3.23.22-4.89.65s-3.17,1.16-4.52,2.18c-1.36,1.02-2.48,2.35-3.37,3.99-.89,1.64-1.34,3.63-1.34,5.98v21.14c0,1.98.4,3.76,1.2,5.33.8,1.58,1.86,2.89,3.19,3.94,1.32,1.05,2.86,1.85,4.62,2.41s3.62.83,5.59.83c1.48,0,3-.22,4.57-.65s2.97-1.13,4.2-2.09c1.23-.96,2.25-2.2,3.05-3.72.8-1.52,1.2-3.36,1.2-5.53v-1.58h-16.99v-11.08h28.62v13.76c0,3.69-.69,6.9-2.08,9.6h-.02Z"/>
+    <path class="cls-2" d="M460.18,97.52c0,3.88-.75,7.33-2.26,10.34-1.51,3.02-3.51,5.56-6,7.62s-5.31,3.63-8.45,4.71-6.34,1.62-9.6,1.62c-3.57,0-6.97-.49-10.2-1.48-3.23-.98-6.08-2.45-8.54-4.39-2.46-1.94-4.42-4.31-5.86-7.11-1.45-2.8-2.17-6.05-2.17-9.74v-21.05c0-3.88.75-7.32,2.26-10.34s3.51-5.56,6-7.62c2.49-2.06,5.31-3.63,8.45-4.71s6.34-1.62,9.6-1.62c3.57,0,6.97.57,10.2,1.71s6.08,2.74,8.54,4.8c2.46,2.06,4.42,4.57,5.86,7.53,1.45,2.95,2.17,6.28,2.17,9.97,0,0,0,19.76,0,19.76ZM447.99,77.07c0-1.98-.4-3.74-1.2-5.28-.8-1.54-1.86-2.86-3.19-3.94-1.32-1.08-2.88-1.9-4.66-2.46-1.79-.56-3.63-.84-5.54-.84-1.6,0-3.23.22-4.89.65s-3.17,1.16-4.52,2.18c-1.36,1.02-2.48,2.35-3.37,3.99-.89,1.64-1.34,3.63-1.34,5.98v21.14c0,1.98.4,3.76,1.2,5.33.8,1.58,1.86,2.89,3.19,3.94,1.32,1.05,2.86,1.85,4.62,2.41,1.75.56,3.62.83,5.59.83,1.54,0,3.15-.22,4.85-.65,1.69-.43,3.22-1.16,4.57-2.18,1.35-1.02,2.48-2.35,3.37-3.99.89-1.64,1.34-3.63,1.34-5.98v-21.14h-.02Z"/>
+    <path class="cls-2" d="M227.22,67.79c-1.45-2.95-3.4-5.46-5.86-7.53-2.46-2.06-5.31-3.66-8.54-4.8s-6.63-1.71-10.2-1.71c-3.26,0-6.46.54-9.6,1.62s-5.96,2.65-8.45,4.71c-2.49,2.06-4.49,4.6-6,7.62-1.51,3.02-2.26,6.46-2.26,10.34v21.05c0,3.69.72,6.94,2.17,9.74s3.4,5.17,5.86,7.11,5.31,3.4,8.54,4.39c3.23.98,6.63,1.48,10.2,1.48,1.9,0,3.78-.19,5.64-.55l15.17,9.1v-10.53l-4.75-2.85c.68-.47,1.35-.96,1.99-1.49,2.49-2.06,4.49-4.6,6-7.62,1.51-3.02,2.26-6.46,2.26-10.34v-19.76c0-3.69-.72-7.02-2.17-9.97h0ZM203.07,111c-1.97,0-3.83-.28-5.59-.83-1.75-.56-3.29-1.36-4.62-2.41-1.32-1.05-2.39-2.36-3.19-3.94s-1.2-3.35-1.2-5.33v-21.14c0-2.35.45-4.34,1.34-5.98.89-1.64,2.02-2.97,3.37-3.99,1.35-1.02,2.86-1.75,4.52-2.18s3.29-.65,4.89-.65c1.91,0,3.75.28,5.54.84,1.78.56,3.34,1.38,4.66,2.46s2.38,2.39,3.19,3.94c.8,1.54,1.2,3.31,1.2,5.28v21.14c0,2.35-.45,4.34-1.34,5.98s-2.02,2.97-3.37,3.99c-1.35,1.02-2.88,1.75-4.57,2.18s-3.31.65-4.85.65h.02Z"/>
+    <polygon class="cls-1" points="38 64.98 73.15 43.89 108.31 64.98 144.88 43.04 73.15 0 1.42 43.04 38 64.98"/>
+    <polygon class="cls-1" points="71.69 130.8 36.58 109.73 36.58 67.54 0 45.6 0 131.67 71.69 174.69 71.69 130.8"/>
+    <polygon class="cls-1" points="74.62 174.69 109.73 153.62 146.3 175.56 146.3 131.67 109.73 109.73 74.62 130.8 74.62 174.69"/>
+    <polygon class="cls-1" points="146.3 45.6 109.73 67.54 109.73 109.73 146.3 87.78 146.3 45.6"/>
+  </g>
+</svg>
+</div>
+
+<div id="progress-bar" style="width: 0%"></div>
+
+<div id="slideshow">
+
+  <!-- Slide 1: Title -->
+  <div class="slide active" data-duration="5000">
+    <div class="slide-inner">
+      <div class="reveal" style="margin-bottom: 20px;">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto; display: block;">
+          <circle cx="32" cy="32" r="24" stroke="#00E85B" stroke-width="2.5" fill="rgba(0,232,91,0.15)"/>
+          <path d="M22 32 L29 39 L42 26" stroke="#00E85B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hero-title reveal d1">Claude Set-up<br><span class="accent">for CS</span></div>
+      <div class="section-subtitle reveal d2">Get your Claude Cowork environment ready — sign in, connect your tools, and install your team plugin.</div>
+      <div class="reveal d3" style="margin-top: 36px;">
+        <span class="qargo-badge">Qargo Academy</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2: Why this matters -->
+  <div class="slide" data-duration="6000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Why this matters</div>
+      <div class="section-title reveal d1">Claude is a <span class="highlight">vital tool</span> at Qargo</div>
+      <div class="body-text reveal d2">Especially within <span class="highlight">CS</span>, Claude accelerates daily work — from answering customer questions to drafting feature requests. Getting the setup right on day one means you start benefiting from day one.</div>
+      <div class="callout-green reveal d3">
+        <span>In this training you'll set up your Claude environment end-to-end. It only needs to be done once.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: What you'll do -->
+  <div class="slide" data-duration="6500">
+    <div class="slide-inner">
+      <div class="section-label reveal">Overview</div>
+      <div class="section-title reveal d1">Three steps to <span class="highlight">ready</span></div>
+      <div class="body-text reveal d2">A simple path — install the app, connect your tools, and install the CS plugin.</div>
+      <div class="steps-grid reveal d3">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-label">Install & sign in</div>
+          <div class="step-desc">Claude Desktop with Qargo SSO</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-label">Connect tools</div>
+          <div class="step-desc">Slack, Notion, Chrome, and more</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-label">Install plugin</div>
+          <div class="step-desc">Team-specific CS skills</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: No personal account -->
+  <div class="slide" data-duration="6000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Good news</div>
+      <div class="section-title reveal d1">No personal <span class="highlight">Anthropic account</span> needed</div>
+      <div class="body-text reveal d2">Qargo is on the <span class="highlight">enterprise plan</span>. You sign in with your <span class="highlight">Qargo Google account</span> via SSO — nothing else to set up.</div>
+      <div class="stats-row reveal d3">
+        <div class="stat-card">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin: 0 auto 12px; display: block;">
+            <rect x="6" y="10" width="20" height="14" rx="2" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+            <path d="M10 10 V8 a6 6 0 0 1 12 0 V10" stroke="#00E85B" stroke-width="2"/>
+          </svg>
+          <div class="big-number">SSO</div>
+          <div class="big-label">Qargo Google login</div>
+        </div>
+        <div class="stat-card">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin: 0 auto 12px; display: block;">
+            <path d="M16 4 L28 10 V22 L16 28 L4 22 V10 Z" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+            <circle cx="16" cy="16" r="3" stroke="#00E85B" stroke-width="2"/>
+          </svg>
+          <div class="big-number">1x</div>
+          <div class="big-label">Only set up once</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Initial setup steps -->
+  <div class="slide" data-duration="7500">
+    <div class="slide-inner">
+      <div class="section-label reveal">Initial Setup</div>
+      <div class="section-title reveal d1">Get <span class="highlight">Claude Desktop</span> running</div>
+      <div class="steps-grid reveal d2">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-label">Download</div>
+          <div class="step-desc">Install Claude Desktop from claude.ai/download</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-label">Open the app</div>
+          <div class="step-desc">Launch Claude Desktop on your machine</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-label">Sign in with SSO</div>
+          <div class="step-desc">Use your @qargo.com Google account</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-label">Enable Cowork</div>
+          <div class="step-desc">Turn on Cowork mode in settings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: Connectors intro -->
+  <div class="slide" data-duration="6000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Connectors</div>
+      <div class="section-title reveal d1">Give Claude access to <span class="highlight">your tools</span></div>
+      <div class="body-text reveal d2">Connectors let Claude read Slack threads, search Notion, query Lightdash, check your calendar, and more. Everyone on CS should connect the core set — it takes a few minutes.</div>
+      <div class="callout-green reveal d3">
+        <span>Find them under <span class="highlight">Settings → Connectors</span> in Claude Desktop.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Core connectors -->
+  <div class="slide" data-duration="8000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Core connectors</div>
+      <div class="section-title reveal d1">The <span class="highlight">essentials</span></div>
+      <div class="network-grid reveal d2">
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="3" width="14" height="14" rx="3" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+              <path d="M7 10 H13 M10 7 V13" stroke="#00E85B" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Slack
+          </div>
+          <div class="network-detail">Search channels and threads. Pick which channels Claude can access.</div>
+        </div>
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="3" width="14" height="14" rx="2" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+              <path d="M7 7 H13 M7 10 H13 M7 13 H11" stroke="#00E85B" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Notion
+          </div>
+          <div class="network-detail">Read, search, and edit pages across the Qargo workspace.</div>
+        </div>
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="7" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+              <circle cx="10" cy="10" r="2.5" stroke="#00E85B" stroke-width="2"/>
+            </svg>
+            Chrome Browser
+          </div>
+          <div class="network-detail">Install the Claude in Chrome extension — lets Claude navigate pages for you.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Data & communication -->
+  <div class="slide" data-duration="8000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Data & communication</div>
+      <div class="section-title reveal d1">More <span class="highlight">power</span>, more context</div>
+      <div class="network-grid reveal d2">
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M3 15 L3 9 L8 9 L8 15 Z M9 15 L9 5 L14 5 L14 15 Z M15 15 L15 11 L17 11" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)" stroke-linejoin="round"/>
+            </svg>
+            Lightdash
+          </div>
+          <div class="network-detail">Query usage, revenue, and operational data for your customers.</div>
+        </div>
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M4 6 L10 3 L16 6 L16 14 L10 17 L4 14 Z" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+            </svg>
+            Google Drive
+          </div>
+          <div class="network-detail">Pull context from shared docs, decks, and spreadsheets.</div>
+        </div>
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="5" width="14" height="12" rx="2" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+              <path d="M3 8 H17 M7 3 V7 M13 3 V7" stroke="#00E85B" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Google Calendar
+          </div>
+          <div class="network-detail">Check your schedule and create events from training plans.</div>
+        </div>
+        <div class="network-card">
+          <div class="network-name">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="5" width="14" height="10" rx="1.5" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+              <path d="M3 6 L10 11 L17 6" stroke="#00E85B" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            Gmail
+          </div>
+          <div class="network-detail">Draft replies and search your inbox for customer context.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: Optional connectors -->
+  <div class="slide" data-duration="6500">
+    <div class="slide-inner">
+      <div class="section-label reveal">Optional — if you use them</div>
+      <div class="section-title reveal d1">Nice-to-have <span class="highlight">extras</span></div>
+      <div class="two-col reveal d2">
+        <div class="col-card" style="text-align:center;">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="margin:0 auto 16px;display:block;">
+            <circle cx="32" cy="24" r="10" stroke="#00E85B" stroke-width="2.5" fill="rgba(0,232,91,0.1)"/>
+            <path d="M18 52 Q18 40 32 40 Q46 40 46 52" stroke="#00E85B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="24" r="3" fill="#00E85B"/>
+          </svg>
+          <h3 style="color:var(--white);font-size:22px;font-weight:700;margin-bottom:12px;">
+            <span class="highlight">Granola</span>
+          </h3>
+          <p style="color:var(--dark-grey);font-size:15px;line-height:1.6;">
+            Pull <span class="highlight">meeting notes</span> and transcripts. Great for follow-ups and customer briefings.
+          </p>
+        </div>
+        <div class="col-card" style="text-align:center;">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="margin:0 auto 16px;display:block;">
+            <rect x="14" y="12" width="36" height="40" rx="3" stroke="#00E85B" stroke-width="2.5" fill="rgba(0,232,91,0.1)"/>
+            <path d="M22 24 L28 30 L42 18" stroke="#00E85B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 38 H42 M22 44 H36" stroke="#00E85B" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <h3 style="color:var(--white);font-size:22px;font-weight:700;margin-bottom:12px;">
+            <span class="highlight">Todoist</span>
+          </h3>
+          <p style="color:var(--dark-grey);font-size:15px;line-height:1.6;">
+            Capture tasks directly from Claude sessions into your <span class="highlight">task list</span>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 10: What are plugins -->
+  <div class="slide" data-duration="7000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Plugins</div>
+      <div class="section-title reveal d1">Plugins turn Claude into a <span class="highlight">Qargo expert</span></div>
+      <div class="body-text reveal d2">A plugin is a bundle of <span class="highlight">skills</span> — automated workflows that know exactly how to work with Qargo's Notion databases, Slack channels, and internal processes.</div>
+      <div class="callout-green reveal d3">
+        <span>Without plugins, Claude has general capabilities. With plugins, Claude gains <span class="highlight">Qargo-specific superpowers</span>.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 11: Qargo plugin default -->
+  <div class="slide" data-duration="6500">
+    <div class="slide-inner">
+      <div class="section-label reveal">Already installed</div>
+      <div class="section-title reveal d1">The <span class="highlight">Qargo plugin</span> comes pre-loaded</div>
+      <div class="body-text reveal d2">Installed by default for everyone — it includes the core set of cross-team skills. Some team-specific plugins (like the <span class="highlight">Success plugin</span>) need to be installed manually.</div>
+      <div class="stats-row reveal d3">
+        <div class="stat-card">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin: 0 auto 12px; display: block;">
+            <circle cx="16" cy="16" r="12" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+            <path d="M10 16 L14 20 L22 12" stroke="#00E85B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="big-number">Default</div>
+          <div class="big-label">Qargo plugin (cross-team)</div>
+        </div>
+        <div class="stat-card">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" style="margin: 0 auto 12px; display: block;">
+            <path d="M8 12 L16 4 L24 12 L24 26 L8 26 Z" stroke="#00E85B" stroke-width="2" fill="rgba(0,232,91,0.1)"/>
+            <path d="M13 26 V18 H19 V26" stroke="#00E85B" stroke-width="2"/>
+          </svg>
+          <div class="big-number">Install</div>
+          <div class="big-label">Success plugin for CS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 12: How to install plugin -->
+  <div class="slide" data-duration="8500">
+    <div class="slide-inner">
+      <div class="section-label reveal">Install the CS plugin</div>
+      <div class="section-title reveal d1">Six clicks to <span class="highlight">superpowers</span></div>
+      <div class="steps-grid reveal d2">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-label">Start Cowork</div>
+          <div class="step-desc">Open Claude Desktop, new Cowork session</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-label">Open sidebar</div>
+          <div class="step-desc">Click the menu icon (top-left)</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-label">Customize</div>
+          <div class="step-desc">Go to Organization plugins → Browse</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-label">Find Success</div>
+          <div class="step-desc">Spot the Success plugin in the list</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <div class="step-label">Install</div>
+          <div class="step-desc">Click Install next to the plugin</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">6</div>
+          <div class="step-label">Done</div>
+          <div class="step-desc">Skills available in future sessions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 13: What plugins provide -->
+  <div class="slide" data-duration="7000">
+    <div class="slide-inner">
+      <div class="section-label reveal">What plugins do</div>
+      <div class="section-title reveal d1">Skills are <span class="highlight">recipes</span> for Claude</div>
+      <div class="body-text reveal d2">Each skill is a specialised instruction set that tells Claude exactly how to perform a workflow — whether that's processing a feature request, drafting a bug report, or generating a customer briefing.</div>
+      <div class="callout-green reveal d3">
+        <span>New skills are added to plugins over time. If your plugin is installed, you get the updates <span class="highlight">automatically</span>.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 14: Who to ask -->
+  <div class="slide" data-duration="6000">
+    <div class="slide-inner">
+      <div class="section-label reveal">Missing something?</div>
+      <div class="section-title reveal d1">Talk to your <span class="highlight">team lead</span></div>
+      <div class="body-text reveal d2">If a plugin you expect isn't there, or if your team needs a new skill for a workflow, reach out. The Qargo plugin is a living thing — it grows with you.</div>
+    </div>
+  </div>
+
+  <!-- Slide 15: Closing -->
+  <div class="slide" data-duration="7000">
+    <div class="slide-inner">
+      <div class="section-label reveal">You're ready</div>
+      <div class="section-title reveal d1">Welcome to <span class="accent">Claude Cowork</span></div>
+      <div class="section-subtitle reveal d2">Sign in, connect, install — and you're set for the rest of your time at Qargo.</div>
+      <div class="body-text reveal d3" style="margin-top: 24px; margin-bottom: 32px;">Your future self will thank you. The more Claude knows about your tools, the more it can do for you.</div>
+      <div class="reveal d5" style="margin-top: 32px;">
+        <span class="qargo-badge">Qargo Academy</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="controls">
+  <button id="prev-btn" title="Previous">&#9664;</button>
+  <button id="play-btn" title="Play/Pause">&#9654;</button>
+  <button id="next-btn" title="Next">&#9654;</button>
+  <div id="slide-counter">1 / 15</div>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const progressBar = document.getElementById('progress-bar');
+const counter = document.getElementById('slide-counter');
+const playBtn = document.getElementById('play-btn');
+let current = 0;
+let playing = false;
+let timer = null;
+
+function showSlide(index) {
+  slides.forEach(s => s.classList.remove('active'));
+  slides[index].classList.add('active');
+  progressBar.style.width = ((index + 1) / slides.length * 100) + '%';
+  counter.textContent = (index + 1) + ' / ' + slides.length;
+  current = index;
+}
+
+function goNext() {
+  if (current < slides.length - 1) {
+    showSlide(current + 1);
+  }
+}
+
+function goPrev() {
+  if (current > 0) {
+    showSlide(current - 1);
+  }
+}
+
+function autoNext() {
+  if (current < slides.length - 1) {
+    showSlide(current + 1);
+    scheduleNext();
+  } else {
+    stopPlay();
+  }
+}
+
+function scheduleNext() {
+  clearTimeout(timer);
+  if (!playing) return;
+  var d = parseInt(slides[current].dataset.duration) || 5000;
+  timer = setTimeout(autoNext, d);
+}
+
+function stopPlay() {
+  playing = false;
+  clearTimeout(timer);
+  playBtn.textContent = '\u25B6';
+  playBtn.classList.remove('active');
+}
+
+function startPlay() {
+  playing = true;
+  playBtn.textContent = '\u23F8';
+  playBtn.classList.add('active');
+  scheduleNext();
+}
+
+function togglePlay() {
+  playing ? stopPlay() : startPlay();
+}
+
+document.getElementById('next-btn').addEventListener('click', function() {
+  stopPlay();
+  goNext();
+});
+document.getElementById('prev-btn').addEventListener('click', function() {
+  stopPlay();
+  goPrev();
+});
+playBtn.addEventListener('click', togglePlay);
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stopPlay(); goNext(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); goPrev(); }
+  if (e.key === 'p') togglePlay();
+});
+
+showSlide(0);
+</script>
+
+</body>
+</html>
